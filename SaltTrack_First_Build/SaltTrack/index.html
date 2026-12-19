@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#176b48">
+<meta name="description" content="SaltTrack wholesale customer order and delivery manager">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SaltTrack – Wholesale Order Manager</title>
+<style>
+:root{--green:#176b48;--green2:#e8f4ed;--ink:#17231d;--muted:#68756e;--line:#e3eae5;--bg:#f4f7f5;--amber:#9a5a00;--amberbg:#fff3dc;--blue:#205b9b;--bluebg:#eaf2fc;--red:#a33434}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 17px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0001}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:24px}.brand h1{font-size:21px;margin:0;letter-spacing:.2px}.brand small{opacity:.85}
+main{max-width:650px;margin:auto;padding:17px 14px 90px}.view{display:none}.view.active{display:block}
+h2{font-size:21px;margin:5px 0 5px} .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;min-height:112px;cursor:pointer;color:var(--ink)}.tile .ico{font-size:25px}.tile strong{display:block;margin:8px 0 3px}.tile small{color:var(--muted)}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}.field{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input,select{width:100%;border:1px solid #cfd9d2;border-radius:11px;padding:13px;font:inherit;background:#fff;color:var(--ink)}
+.product{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.product:last-child{border:0}.pname{font-weight:650}.unit{font-size:12px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:10px;flex-shrink:0}.stepper button{width:36px;height:36px;border:1px solid #cbd8cf;background:#fff;border-radius:10px;font-size:20px;color:var(--green);cursor:pointer}.stepper b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.btn{width:100%;border:0;border-radius:12px;padding:14px 16px;font:700 15px inherit;cursor:pointer;margin-top:10px;background:var(--green);color:#fff}.btn.secondary{background:#edf3ef;color:var(--green);border:1px solid #d5e3d9}.btn.danger{background:#fff0f0;color:var(--red);border:1px solid #f0d0d0}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{display:inline-block;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:750;background:var(--amberbg);color:var(--amber)}.pill.done{background:var(--green2);color:var(--green)}.pill.blue{background:var(--bluebg);color:var(--blue)}
+.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:13px}.stat b{font-size:24px;display:block}.stat small{color:var(--muted)}
+.order{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}.order h3{font-size:16px;margin:0}.order p{font-size:13px;color:var(--muted);margin:5px 0 0}.empty{text-align:center;color:var(--muted);padding:28px 12px;background:white;border:1px dashed #cbd8cf;border-radius:14px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:4}.nav{max-width:650px;width:100%;display:flex;justify-content:space-around}.nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px 9px;cursor:pointer}.nav button span{display:block;font-size:20px}.nav button.selected{color:var(--green);font-weight:800}
+.notice{padding:11px 12px;border-radius:11px;background:var(--bluebg);color:#234d79;font-size:13px;margin:10px 0}.summaryline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.summaryline:last-child{border:0}
+.hidden{display:none!important}.actions{display:flex;gap:8px}.actions .btn{flex:1}
+@media(min-width:560px){main{padding-top:24px}.tile{min-height:125px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">📦</div><div><h1>SaltTrack</h1><small>Wholesale Order Manager</small></div></div></header>
+<main>
+<section id="home" class="view active">
+  <h2>Dashboard</h2><p class="sub" id="todayLine">Your shop's order desk</p>
+  <div class="grid">
+    <button class="tile" onclick="newOrder()"><span class="ico">➕</span><strong>New Order</strong><small>Record a customer's request</small></button>
+    <button class="tile" onclick="showView('pending')"><span class="ico">⏳</span><strong>Pending Orders</strong><small><span id="pendingCount">0</span> waiting for delivery</small></button>
+    <button class="tile" onclick="showView('history')"><span class="ico">🕘</span><strong>Order History</strong><small>Completed orders · last 30 days</small></button>
+    <button class="tile" onclick="showView('backup')"><span class="ico">💾</span><strong>Backup & Restore</strong><small>Protect your records</small></button>
+  </div>
+  <div class="row" style="margin:22px 2px 8px"><h2 style="font-size:18px">Pending customers</h2><span class="pill" id="pendingBadge">0 pending</span></div>
+  <div id="homePending"></div>
+</section>
+
+<section id="entry" class="view">
+  <h2>New Customer Order</h2><p class="sub">Enter the customer name and quantities requested.</p>
+  <label class="field" for="customerName">CUSTOMER NAME</label><input id="customerName" maxlength="80" placeholder="Enter customer or shop name">
+  <div class="card"><div class="row"><strong>Product selection</strong><span class="unit">UNIT: BAGS</span></div><div id="orderProducts"></div><div class="summaryline"><b>Total bags requested</b><b id="orderTotal">0</b></div></div>
+  <button class="btn" onclick="saveAndNext()">Save & Next →</button>
+  <button class="btn secondary" onclick="showView('home')">Cancel · Back to Home</button>
+</section>
+
+<section id="delivery" class="view">
+  <div class="row"><div><h2>Delivery Deduction</h2><p class="sub" id="deliveryCustomer"></p></div><span class="pill blue">UNIT: BAGS</span></div>
+  <div class="notice">Enter how many bags are physically leaving the shop now. Only the confirmed delivered quantity is recorded. No stock balance is maintained.</div>
+  <div class="card"><div id="deliveryProducts"></div><div class="summaryline"><b>Delivering now</b><b id="deliveryTotal">0</b></div></div>
+  <div class="card"><div class="row"><span>Order progress</span><b id="progressText">0 / 0 bags</b></div><div style="height:9px;background:#edf1ee;border-radius:9px;overflow:hidden;margin-top:9px"><div id="progressBar" style="height:100%;width:0;background:#176b48"></div></div><p class="sub" id="remainingText" style="margin:9px 0 0"></p></div>
+  <button class="btn" onclick="confirmDelivery()">Confirm Delivery</button>
+  <button class="btn secondary" onclick="showView('home')">Return to Home</button>
+</section>
+
+<section id="pending" class="view">
+  <h2>Pending Orders</h2><p class="sub">Open an order to continue its remaining delivery.</p><div id="pendingList"></div>
+  <button class="btn secondary" onclick="showView('home')">← Home</button>
+</section>
+
+<section id="history" class="view">
+  <h2>Order History</h2><p class="sub">Completed orders from the last 30 days.</p>
+  <div class="notice">Older records remain saved on this device; this screen shows the most recent 30 days.</div><div id="historyList"></div>
+  <button class="btn secondary" onclick="showView('home')">← Home</button>
+</section>
+
+<section id="detail" class="view">
+  <h2>Order Details</h2><div id="detailContent"></div>
+  <button class="btn secondary" onclick="showView('history')">← Back to History</button>
+</section>
+
+<section id="backup" class="view">
+  <h2>Backup & Restore</h2><p class="sub">Your orders are saved on this device. Export a backup regularly.</p>
+  <div class="card"><strong>Export backup</strong><p class="sub">Download all SaltTrack orders as a JSON backup file.</p><button class="btn" onclick="exportBackup()">Download Backup</button></div>
+  <div class="card"><strong>Restore backup</strong><p class="sub">Choose a SaltTrack backup file. Existing records with matching order IDs will be updated; other records are retained.</p><input type="file" id="restoreFile" accept=".json,application/json"><button class="btn secondary" onclick="importBackup()">Restore Backup</button></div>
+  <div class="notice">For safety, keep a copy of the backup somewhere separate from your phone. Clearing browser storage or uninstalling the app may erase local records.</div>
+  <button class="btn secondary" onclick="showView('home')">← Home</button>
+</section>
+</main>
+<nav class="bottom"><div class="nav">
+<button class="selected" data-nav="home" onclick="showView('home')"><span>⌂</span>Home</button>
+<button data-nav="entry" onclick="newOrder()"><span>＋</span>New</button>
+<button data-nav="pending" onclick="showView('pending')"><span>◷</span>Pending</button>
+<button data-nav="history" onclick="showView('history')"><span>▤</span>History</button>
+</div></nav>
+<script>
+const PRODUCTS=["Pattoori","Table Top (1 kg)","Table Top (1/2 kg)","Annapurna","Aashirvaad","Nirma (1 kg)","Nirma (1/2 kg)","Common Salt","Nice (Dust) (50 kg)","Tata","Table Top Active"];
+const KEY="salttrack_orders_v1";
+let orders=loadOrders(), currentId=null, orderQty=Array(PRODUCTS.length).fill(0), deliveryQty=Array(PRODUCTS.length).fill(0);
+function loadOrders(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(orders));renderHome()}
+function id(){return "ST-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function dateText(t){return new Date(t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}
+function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("selected",b.dataset.nav===name));if(name==="home")renderHome();if(name==="pending")renderPending();if(name==="history")renderHistory();window.scrollTo(0,0)}
+function newOrder(){orderQty=Array(PRODUCTS.length).fill(0);document.getElementById("customerName").value="";renderOrderProducts();showView("entry")}
+function productRows(target,values,mode){document.getElementById(target).innerHTML=PRODUCTS.map((p,i)=>`<div class="product"><div><div class="pname">${p}</div><div class="unit">Bags</div></div><div class="stepper"><button aria-label="Decrease ${p}" onclick="${mode}(${i},-1)">−</button><b id="${target}q${i}">${values[i]}</b><button aria-label="Increase ${p}" onclick="${mode}(${i},1)">+</button></div></div>`).join("")}
+function renderOrderProducts(){productRows("orderProducts",orderQty,"changeOrderQty");updateOrderTotal()}
+function changeOrderQty(i,d){orderQty[i]=Math.max(0,orderQty[i]+d);document.getElementById("orderProductsq"+i).textContent=orderQty[i];updateOrderTotal()}
+function updateOrderTotal(){document.getElementById("orderTotal").textContent=orderQty.reduce((a,b)=>a+b,0)}
+function saveAndNext(){const name=document.getElementById("customerName").value.trim();if(!name){alert("Please enter the customer name.");return}if(!orderQty.some(q=>q>0)){alert("Please select at least one product.");return}
+ const now=Date.now(),o={id:id(),customer:name,createdAt:now,updatedAt:now,items:PRODUCTS.map((name,i)=>({name,ordered:orderQty[i],delivered:0})).filter(x=>x.ordered>0),deliveries:[],status:"pending"};
+ orders.unshift(o);currentId=o.id;persist();openDelivery(currentId)}
+function openDelivery(orderId){const o=orders.find(x=>x.id===orderId);if(!o)return;currentId=orderId;deliveryQty=PRODUCTS.map(p=>{const it=o.items.find(x=>x.name===p);return it?0:0});document.getElementById("deliveryCustomer").textContent=o.customer+" · "+o.id;renderDelivery();showView("delivery")}
+function renderDelivery(){const o=orders.find(x=>x.id===currentId);if(!o)return;const list=document.getElementById("deliveryProducts");list.innerHTML=o.items.map((it)=>{const i=PRODUCTS.indexOf(it.name),left=it.ordered-it.delivered;return `<div class="product"><div style="min-width:0"><div class="pname">${it.name}</div><div class="unit">Ordered ${it.ordered} · Sent ${it.delivered} · Left ${left}</div></div><div class="stepper"><button ${deliveryQty[i]<=0?"disabled":""} onclick="changeDeliveryQty(${i},-1)">−</button><b id="dq${i}">${deliveryQty[i]}</b><button ${deliveryQty[i]>=left?"disabled":""} onclick="changeDeliveryQty(${i},1)">+</button></div></div>`}).join("");
+ updateDeliveryTotals()}
+function changeDeliveryQty(i,d){const o=orders.find(x=>x.id===currentId),it=o.items.find(x=>x.name===PRODUCTS[i]);const left=it.ordered-it.delivered;deliveryQty[i]=Math.max(0,Math.min(left,deliveryQty[i]+d));renderDelivery()}
+function updateDeliveryTotals(){const o=orders.find(x=>x.id===currentId);let total=deliveryQty.reduce((a,b)=>a+b,0),allOrdered=o.items.reduce((a,x)=>a+x.ordered,0),allDelivered=o.items.reduce((a,x)=>a+x.delivered,0),left=allOrdered-allDelivered;document.getElementById("deliveryTotal").textContent=total;document.getElementById("progressText").textContent=`${allDelivered} / ${allOrdered} bags delivered`;document.getElementById("progressBar").style.width=(allDelivered/allOrdered*100)+"%";document.getElementById("remainingText").textContent=`${left} bags remaining after previous deliveries.`}
+function confirmDelivery(){const o=orders.find(x=>x.id===currentId);if(!o)return;const total=deliveryQty.reduce((a,b)=>a+b,0);if(total===0){alert("Select at least one bag to confirm this delivery.");return}
+ const lines=[];o.items.forEach(it=>{const i=PRODUCTS.indexOf(it.name),q=deliveryQty[i];if(q>0){it.delivered+=q;lines.push({product:it.name,quantity:q})}});
+ o.deliveries.push({at:Date.now(),items:lines});o.updatedAt=Date.now();const complete=o.items.every(it=>it.delivered===it.ordered);o.status=complete?"completed":"pending";persist();if(complete){alert("Delivery completed! All ordered products have been delivered.");showView("home")}else{alert("Delivery saved. This order is still pending.");showView("home")}}
+function renderHome(){const pending=orders.filter(o=>o.status==="pending");document.getElementById("pendingCount").textContent=pending.length;document.getElementById("pendingBadge").textContent=pending.length+" pending";const box=document.getElementById("homePending");box.innerHTML=pending.length?pending.slice(0,8).map(orderCard).join(""):'<div class="empty">No pending orders. You are all caught up!</div>';document.getElementById("todayLine").textContent=new Date().toLocaleDateString([], {weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function orderCard(o){const total=o.items.reduce((a,x)=>a+x.ordered,0),sent=o.items.reduce((a,x)=>a+x.delivered,0),left=total-sent;return `<div class="order" onclick="openDelivery('${o.id}')"><div class="row"><h3>${esc(o.customer)}</h3><span class="pill ${o.status==="completed"?"done":""}">${o.status==="completed"?"Completed":"Pending"}</span></div><p>${o.id} · ${dateText(o.createdAt)}</p><p>Ordered ${total} bags · Delivered ${sent} · Left ${left}</p></div>`}
+function renderPending(){const a=orders.filter(o=>o.status==="pending");document.getElementById("pendingList").innerHTML=a.length?a.map(orderCard).join(""):'<div class="empty">No pending orders.</div>'}
+function renderHistory(){const cutoff=Date.now()-30*86400000,a=orders.filter(o=>o.status==="completed"&&o.updatedAt>=cutoff);document.getElementById("historyList").innerHTML=a.length?a.map(o=>`<div class="order" onclick="showDetail('${o.id}')"><div class="row"><h3>${esc(o.customer)}</h3><span class="pill done">Completed</span></div><p>${o.id} · Completed ${dateText(o.updatedAt)}</p><p>${o.items.reduce((s,x)=>s+x.ordered,0)} bags across ${o.items.length} products</p></div>`).join(""):'<div class="empty">No completed orders in the last 30 days.</div>'}
+function showDetail(orderId){const o=orders.find(x=>x.id===orderId);if(!o)return;let h=`<div class="card"><h3>${esc(o.customer)}</h3><p class="sub">${o.id} · Ordered ${dateText(o.createdAt)}</p>`;o.items.forEach(it=>h+=`<div class="summaryline"><span>${esc(it.name)}</span><b>${it.delivered}/${it.ordered} bags</b></div>`);h+='</div><h3>Delivery log</h3>';o.deliveries.forEach((d,i)=>{h+=`<div class="card"><b>Delivery ${i+1}</b><p class="sub">${dateText(d.at)}</p>`;d.items.forEach(x=>h+=`<div class="summaryline"><span>${esc(x.product)}</span><b>${x.quantity} bags</b></div>`);h+='</div>'});document.getElementById("detailContent").innerHTML=h;showView("detail")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function exportBackup(){const data={app:"SaltTrack",version:1,exportedAt:new Date().toISOString(),orders};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SaltTrack-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)}
+async function importBackup(){const f=document.getElementById("restoreFile").files[0];if(!f){alert("Choose a backup JSON file first.");return}try{const data=JSON.parse(await f.text());if(data.app!=="SaltTrack"||!Array.isArray(data.orders))throw Error("This is not a valid SaltTrack backup.");const map=new Map(orders.map(o=>[o.id,o]));data.orders.forEach(o=>map.set(o.id,o));orders=[...map.values()].sort((a,b)=>b.createdAt-a.createdAt);localStorage.setItem(KEY,JSON.stringify(orders));renderHome();alert("Backup restored successfully.");showView("home")}catch(e){alert("Could not restore backup: "+e.message)}}
+renderHome();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
